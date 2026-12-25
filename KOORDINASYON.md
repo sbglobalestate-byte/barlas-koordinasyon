@@ -12,7 +12,7 @@ ChatGPT ve Meta AI, kullanıcının onayıyla BARLAS projesinin görev durumlar�
 - Gemini API model kataloğunda `gemini-2.5-flash` ve `gemini-2.5-flash-lite` görünüyor. Katalog erişimi gerçek model üretimini veya Google arama yeteneğini kanıtlamaz.
 - Google Search destekli Gemini isteği **HTTP 404 NOT_FOUND** verdi; sağlayıcının tam hata nedeni henüz kaydedilmedi.
 - Görev geçmişi mevcut fakat önce kaydedilen, sonra işlenen güvenilir kuyruk ve yeniden başlatma sonrası kurtarma doğrulanmadı.
-- Ortak Akıl'da bağımsız iki model denetimi ve 12 departmanın tamamı için gerçek uçtan uca test tamamlanmış değil.
+- Ortak Akıl / departman konseyinin ham yanıt saklama, tek-model doğrulanmadı etiketi, sıfır-yanıt başarısızlığı ve hata teşhisi kuralları kodlandı, 45 otomatik testten geçti ve Render'a dağıtıldı. Canlı panel kabul testi henüz kullanıcı tarafından yapılacak. 12 departmanın tamamı için gerçek uçtan uca test tamamlanmış değil.
 
 ## Alınan kararlar
 1. Mevcut BARLAS altyapısı korunur. Sırf entegrasyon amacıyla yeni panel oluşturulmaz.
@@ -87,6 +87,50 @@ ChatGPT ve Meta AI, kullanıcının onayıyla BARLAS projesinin görev durumlar�
 - V30 kodu geçmiş commit olarak korundu; `barlas-cloud` artık V31 dalındaki onaylı değişiklikleri içeriyor.
 
 **Kalan kabul testi:** Kullanıcı panelde Pazarlama slogan/yaratıcı metin komutunu çalıştıracak. Beklenti: ücretsiz OpenRouter model konseyi yanıt üretir; yaratıcı görev için Crossref/OpenAlex/Wikimedia paketi eklenmez. Gerçek model erişimi API anahtarı ve ücretsiz model kataloğuna bağlıdır. Hiçbir kanalda yayın yapılmaz.
+
+
+## İş 004 — BARLAS Ortak Akıl kabul kuralları ve model hata teşhisi
+**Tarih:** 2026-12-25  
+**Sorumlu:** ChatGPT — kod, test, dağıtım ve kayıt; kullanıcı — canlı panel kabul testi.  
+**Durum:** DAĞITILDI — GitHub Actions 45/45 test geçti; PR #4 birleştirildi; Render barlas-cloud dağıtımı live ve build succeeded olarak doğrulandı.
+
+**Kabul kuralları ve uygulanan davranış:**
+1. Her modelin ham yanıtı, görev tamamlanmadan önce ayrı bir Supabase görev geçmişi satırına kaydedilir. Her model hatası da ayrı satır olarak kaydedilir.
+2. İki bağımsız ücretsiz model yanıt verirse Ortak karar etiketi gösterilir; ham yanıtlar yan yana verilir. Üçüncü model sentezi çağrılmaz.
+3. Tek model yanıt verirse yanıt korunur; Tek model, doğrulanmadı etiketi ve farklı amber panel rozeti gösterilir.
+4. Hiç model yanıt vermezse görev failed olur; şablonla veya uydurma sonuçla tamamlanmış gibi gösterilmez.
+5. Model hatasında model adı, UTC zaman damgası, HTTP kodu, maskelenmiş sağlayıcı cevap gövdesi ve hata kategorisi gösterilir. 429 kota/hız limiti ile 404 model bulunamadı ayrı sınıflandırılır.
+6. Hata alan modeller sonraki görevlerde geçici olarak atlanır: 429 için 15 dakika, 404 için 24 saat, zaman aşımı ve geçici sağlayıcı hataları için daha kısa bekleme süreleri. Bu cooldown mevcut Render sürecinin belleğindedir; servis yeniden başlarsa sıfırlanır.
+7. Açık model=... + ... | görev seçimi, bilinçli 404 kabul testi için :free uzantılı geçersiz bir model kimliğine izin verir. Sağlayıcı fallback kapalıdır.
+
+**Değişen dosyalar:**
+- studio/cloud_gateway.py — ham yanıt/hata kayıtları, hata sınıflandırması, cooldown, iki/tek/sıfır model davranışı ve panel rozeti.
+- studio/test_gateway_departments.py — tek model, iki model, sıfır model, gerçek hata gövdesi, 404/429 ayrımı, cooldown ve panel rozeti regresyon testleri.
+- .github/workflows/barlas-council-diagnostics.yml — otomatik test iş akışı.
+
+**Test kanıtı:**
+- GitHub Actions run: 51767300834
+- Sonuç: SUCCESS — 45 test geçti (Ran 45 tests ... OK).
+- Bilinçli geçersiz model 404 + ikinci model yanıtı senaryosu otomatik testte doğrulandı.
+- İki model yanıtı ayrı kaydediliyor ve üçüncü model sentezi çağrılmıyor.
+- Sıfır model yanıtında şablon yedeği kullanılmıyor.
+
+**Yayın kanıtı:**
+- PR: https://github.com/sbglobalestate-byte/voltran-core/pull/4 — merged.
+- Merge commit: 7fcc60432a309817b311fffa494d528859644135.
+- Render service: barlas-cloud.
+- Render deploy: dep-dcn3v06q1p3s73bfii4g — live.
+- Render build: succeeded.
+- Önceki V30 commit'i değiştirilmedi/silinmedi; mevcut barlas-cloud dalı onaylı V31 düzeltmesini içeriyor.
+
+**Kalan canlı kabul testi (kullanıcı):**
+1. Panelde Ortak Akıl: modeller komutuyla canlı katalogdan geçerli bir ücretsiz model kimliği al.
+2. Şu formatla Pazarlama görevini çalıştır: Pazarlama: model=broken/no-such-model:free + GERCEK_UCRETSIZ_MODEL_ID | yeni konut projesi için kısa slogan yaz.
+3. Beklenti: 404 veren modelin gerçek, maskelenmiş hata gövdesi ve cooldown süresi görünür; diğer model yanıtı kaybolmaz; panel rozeti amber Tek model, doğrulanmadı olur.
+4. Supabase görev geçmişinde model yanıtı ve hata ayrı satırlarda görünmelidir.
+5. Bu canlı panel adımı henüz yapılmadı; otomatik test sonucu canlı sağlayıcı davranışı yerine geçmez.
+
+**Güvenlik ve sınırlar:** Ücretli model/fallback açılmadı. Otomatik yayın, mesaj gönderme veya dış hesap işlemi eklenmedi. Sağlayıcı hata gövdesindeki anahtar/token benzeri değerler maskelenir.
 
 ## Güncelleme şablonu
 `Tarih | İş No | Sorumlu | Yapılan işlem | Test kanıtı | Durum | Engel | Sonraki adım`
