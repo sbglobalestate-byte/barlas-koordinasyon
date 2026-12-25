@@ -1,0 +1,51 @@
+# BARLAS — Ortak Koordinasyon Defteri
+
+Son güncelleme: 2026-12-25 (İstanbul)  
+Durum: Kamuya açık koordinasyon kaydı; özel teknik belge değildir.
+
+## Amaç ve güvenlik
+ChatGPT ve Meta AI, kullanıcının onayıyla BARLAS projesinin görev durumlarını bu dosyadan takip eder. Bu dosya kendiliğinden ajanlar arasında mesaj iletmez; her ajanın bağlantıyı açıp okuması gerekir. Özel kaynak kodu, API anahtarı, parola, kullanıcı veya müşteri verisi, gizli ortam değişkeni, iç sistem bağlantısı ve güvenlik bilgileri **buraya yazılmaz**. Uygulama kodu özel GitHub deposunda kalır. Her iş sonunda tarih, sorumlu, durum, gerekçe, doğrulanmış test sonuçları, engeller ve sıradaki adım kaydedilir. Doğrulanmayan durumlar açıkça "doğrulanmadı" diye belirtilir. Yetkisiz harcama veya değişiklik yoktur.
+
+## Sistem durumu
+- Son doğrulanmış canlı bulut uygulama sürümü: **V30**. V31 henüz dağıtılmadı.
+- Bulut paneli kullanıcı tarafından açıldı; kesintisiz çalışma ve iPhone'dan uçtan uca akış doğrulanmadı.
+- Gemini API model kataloğunda `gemini-2.5-flash` ve `gemini-2.5-flash-lite` görünüyor. Katalog erişimi gerçek model üretimini veya Google arama yeteneğini kanıtlamaz.
+- Google Search destekli Gemini isteği **HTTP 404 NOT_FOUND** verdi; sağlayıcının tam hata nedeni henüz kaydedilmedi.
+- Görev geçmişi mevcut fakat önce kaydedilen, sonra işlenen güvenilir kuyruk ve yeniden başlatma sonrası kurtarma doğrulanmadı.
+- Ortak Akıl'da bağımsız iki model denetimi ve 12 departmanın tamamı için gerçek uçtan uca test tamamlanmış değil.
+
+## Alınan kararlar
+1. Mevcut BARLAS altyapısı korunur. Sırf entegrasyon amacıyla yeni panel oluşturulmaz.
+2. Ücretsiz seçeneklere öncelik verilir; faturalandırma veya ücretli model otomatik açılmaz.
+3. Test edilmeden bir iş "tamamlandı" olarak raporlanmaz.
+4. Kaynaksız AI yanıtı güncel, kaynaklı araştırma veya doğrulanmış ticari fırsat diye gösterilmez.
+5. Kamuya açık bu koordinasyon dosyası, gizli teknik kayıtların **güvenli özetini** taşır.
+
+## İş 001 — V31 Gemini hata yönetimi
+**Tarih:** 2026-12-25  
+**Yetki:** Kullanıcı kod düzeltmesi, test, testler geçerse GitHub'a gönderim ve otomatik bulut dağıtımı için onay verdi.  
+**Sorumlular:** ChatGPT — uygulama/test/dağıtım kaydı; Meta AI — erişirse bağımsız değerlendirme; kullanıcı — panel kabul testi.  
+**Durum:** Test ve dağıtım bekliyor.
+
+**İstenen davranış:**
+- Google Search istekleri 404 dönerse aynı model ve soruyla `tools` olmadan **bir** kez yeniden dene.
+- Araçsız cevap başarılıysa başına **"Aramasız cevap, kaynak yok"** yaz.
+- Gerçek sağlayıcı `error.message` alanını gizli bilgiler maskelenerek göster.
+- Kaynaksız sonucu kaynaklı araştırma olarak değerlendirme ve ücretli modele geçme.
+
+**Test kayıtları:**
+- Kullanıcı panelinde `Google: durum` → model katalog erişimi doğrulandı.
+- `Google: İstanbul'da bugün hava nasıl` → HTTP 404 NOT_FOUND.
+- Önceki oturumda düzeltme betiği hazırlandığı ve sözdiziminin geçtiği bildirildi; **uygulama işlev testlerinin geçtiğine dair bağımsız kanıt yok**.
+- **V31 kod commit'i, bulut dağıtımı ve canlı kabul testi henüz yok.**
+
+**Sıradaki adım:** ChatGPT, özel kod deposunda yalnızca onaylı Gemini düzeltmesini ve otomatik testlerini tamamlar. Testler geçerse GitHub gönderimini ve dağıtımı doğrular, bu defteri günceller. Kullanıcı aynı komutu bulut panelinde çalıştırır. Meta AI, bu dosyadan gerçek sonuçları değerlendirir.
+
+## İş 002 — Meta AI / ChatGPT ortak defter
+**Tarih:** 2026-12-25  
+**Sorumlu:** ChatGPT  
+**Durum:** Kamuya açık ayrı GitHub deposu oluşturuldu. Bu dosyanın okunabilmesi Meta AI tarafından ayrıca doğrulanacak.  
+**Sıradaki adım:** Meta AI bu bağlantıyı doğrudan açıp iş 001 kaydını okuduğunu doğrular. Sonraki yetkili görevlerde dosya güncel tutulur.
+
+## Güncelleme şablonu
+`Tarih | İş No | Sorumlu | Yapılan işlem | Test kanıtı | Durum | Engel | Sonraki adım`
