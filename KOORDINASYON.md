@@ -7,7 +7,7 @@ Durum: Kamuya açık koordinasyon kaydı; özel teknik belge değildir.
 ChatGPT ve Meta AI, kullanıcının onayıyla BARLAS projesinin görev durumlarını bu dosyadan takip eder. Bu dosya kendiliğinden ajanlar arasında mesaj iletmez; her ajanın bağlantıyı açıp okuması gerekir. Özel kaynak kodu, API anahtarı, parola, kullanıcı veya müşteri verisi, gizli ortam değişkeni, iç sistem bağlantısı ve güvenlik bilgileri **buraya yazılmaz**. Uygulama kodu özel GitHub deposunda kalır. Her iş sonunda tarih, sorumlu, durum, gerekçe, doğrulanmış test sonuçları, engeller ve sıradaki adım kaydedilir. Doğrulanmayan durumlar açıkça "doğrulanmadı" diye belirtilir. Yetkisiz harcama veya değişiklik yoktur.
 
 ## Sistem durumu
-- Son doğrulanmış canlı bulut uygulama sürümü: **V30**. V31 henüz dağıtılmadı.
+- Son doğrulanmış canlı bulut uygulama sürümü: **V30**. V31 departman yönlendirme değişiklikleri barlas-v31-test dalında 39 otomatik testten geçti; canlıya dağıtılmadı.
 - Bulut paneli kullanıcı tarafından açıldı; kesintisiz çalışma ve iPhone'dan uçtan uca akış doğrulanmadı.
 - Gemini API model kataloğunda `gemini-2.5-flash` ve `gemini-2.5-flash-lite` görünüyor. Katalog erişimi gerçek model üretimini veya Google arama yeteneğini kanıtlamaz.
 - Google Search destekli Gemini isteği **HTTP 404 NOT_FOUND** verdi; sağlayıcının tam hata nedeni henüz kaydedilmedi.
@@ -46,6 +46,41 @@ ChatGPT ve Meta AI, kullanıcının onayıyla BARLAS projesinin görev durumlar�
 **Sorumlu:** ChatGPT  
 **Durum:** TAMAM — Kullanıcı, Meta AI'nın kamuya açık dosyayı doğrudan okuyup doğruladığını bildirdi.  
 **Sıradaki adım:** İş 001 önceliklidir. Sonraki yetkili görevlerde dosya güncel tutulur.
+
+
+## İş 003 — Departmanların ücretsiz model yönlendirmesi ve araştırma paketi filtresi
+**Tarih:** 2026-12-25  
+**Sorumlu:** ChatGPT  
+**Durum:** TEST DALINDA TAMAM — GitHub Actions başarılı; canlıya aktarım/dağıtım yapılmadı (yayın yasağı korunuyor).
+
+**Uygulanan değişiklikler (voltran-core, barlas-v31-test):**
+- Genel departman görevleri Ortak Akıl ile aynı ücretsiz OpenRouter model konseyine yönlendirilir; yanıt, departmana özel çıktı formatıyla hazırlanır.
+- Model anahtarı/katalog/ücretsiz model erişimi yoksa yerel departman şablonu açıkça "yedek" olarak kullanılır. Tek model yanıtı ortak karar sayılmaz.
+- Finansın deterministik hesapları, Film'in gerçek üretim kuyruğu, Yazılımın statik kod kontrolü, Kalite selftest'i ve belirli uzman komutları yerel motorlarında korunur.
+- Şiir, slogan, yaratıcı metin ve benzeri üretim görevlerinde Crossref/OpenAlex/Wikimedia araştırma paketi çağrılmaz.
+- Bilgi, iddia, güncel veri, fiyat, mevzuat, pazar veya kaynak doğrulaması isteyen görevlerde araştırma paketi eklenir.
+- Ücretsiz model doğrulaması, ücretli sağlayıcı yedeğinin kapalı olması, harici işlem/yayın yapmama ve veri güvenliği talimatları korunur.
+
+**Değişen dosyalar:**
+- studio/cloud_gateway.py — departman yönlendirme, departmana özgü model formatları ve araştırma sınıflandırması.
+- studio/test_gateway_departments.py — yeni yönlendirme, fallback ve araştırma filtresi testleri.
+- .github/workflows/barlas-v31-departments.yml — GitHub Actions otomatik test iş akışı.
+
+**Test kanıtı:**
+- GitHub Actions run: 51759391997
+- Sonuç: **SUCCESS**
+- Komut: python -m unittest -v test_gateway_departments test_department_engines
+- Sonuç: **39 test geçti** (Ran 39 tests in 1.056s — OK).
+- Başarısız ilk denemelerdeki eski test beklentileri düzeltilip yeniden çalıştırıldı; son çalıştırma başarılı.
+
+**Commit kayıtları:**
+- Ana kod düzeltmesi: 5fa27614b2be4034fa3e1ad0fdb1312afa33bcf2
+- Son kod düzenlemesi: 42e67612bbf7430062007f17e074515f94abcdec
+- Testler: ca8089fac7bfa4416bb07f0e230b0d141107d5d6
+
+**Sınır:** Yalnızca test dalı güncellendi. barlas-cloud veya Render canlı servisi değiştirilmedi. Bu nedenle kullanıcı panel kabul testi ve canlı davranış doğrulaması henüz yapılmadı.
+
+**Sıradaki adım:** Kullanıcı/ayrı denetçi test dalındaki tam dosyayı inceleyebilir. Yayın izni ayrıca verilmedikçe barlas-cloud dalına aktarım veya Render dağıtımı yapılmaz.
 
 ## Güncelleme şablonu
 `Tarih | İş No | Sorumlu | Yapılan işlem | Test kanıtı | Durum | Engel | Sonraki adım`
