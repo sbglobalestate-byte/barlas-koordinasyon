@@ -7,7 +7,7 @@ Durum: Kamuya açık koordinasyon kaydı; özel teknik belge değildir.
 ChatGPT ve Meta AI, kullanıcının onayıyla BARLAS projesinin görev durumlarını bu dosyadan takip eder. Bu dosya kendiliğinden ajanlar arasında mesaj iletmez; her ajanın bağlantıyı açıp okuması gerekir. Özel kaynak kodu, API anahtarı, parola, kullanıcı veya müşteri verisi, gizli ortam değişkeni, iç sistem bağlantısı ve güvenlik bilgileri **buraya yazılmaz**. Uygulama kodu özel GitHub deposunda kalır. Her iş sonunda tarih, sorumlu, durum, gerekçe, doğrulanmış test sonuçları, engeller ve sıradaki adım kaydedilir. Doğrulanmayan durumlar açıkça "doğrulanmadı" diye belirtilir. Yetkisiz harcama veya değişiklik yoktur.
 
 ## Sistem durumu
-- Son doğrulanmış canlı bulut uygulama sürümü: **V30**. V31 departman yönlendirme değişiklikleri barlas-v31-test dalında 39 otomatik testten geçti; canlıya dağıtılmadı.
+- Son doğrulanmış canlı bulut uygulama sürümü: **V31 departman yönlendirme sürümü**. `barlas-v31-test` dalındaki değişiklikler PR #3 ile `barlas-cloud` dalına birleştirildi; Render dağıtımı `live` durumuna geçti. V30 commit'i silinmedi; önceki sürüm geçmişte korunuyor.
 - Bulut paneli kullanıcı tarafından açıldı; kesintisiz çalışma ve iPhone'dan uçtan uca akış doğrulanmadı.
 - Gemini API model kataloğunda `gemini-2.5-flash` ve `gemini-2.5-flash-lite` görünüyor. Katalog erişimi gerçek model üretimini veya Google arama yeteneğini kanıtlamaz.
 - Google Search destekli Gemini isteği **HTTP 404 NOT_FOUND** verdi; sağlayıcının tam hata nedeni henüz kaydedilmedi.
@@ -43,15 +43,16 @@ ChatGPT ve Meta AI, kullanıcının onayıyla BARLAS projesinin görev durumlar�
 
 ## İş 002 — Meta AI / ChatGPT ortak defter
 **Tarih:** 2026-12-25  
-**Sorumlu:** ChatGPT  
-**Durum:** TAMAM — Kullanıcı, Meta AI'nın kamuya açık dosyayı doğrudan okuyup doğruladığını bildirdi.  
-**Sıradaki adım:** İş 001 önceliklidir. Sonraki yetkili görevlerde dosya güncel tutulur.
+**Sorumlu:** ChatGPT ve kullanıcı  
+**Durum:** KISMEN TAMAM — Önceki "Meta AI dosyayı doğrudan açıp doğruladı" kaydı doğru değildi. Kullanıcının düzeltmesine göre Meta AI public `KOORDINASYON.md` dosyasını doğrudan açamadı; kullanıcı dosya içeriğini sohbete yapıştırınca Meta AI içeriği okuyup değerlendirdi. Bu nedenle doğrudan, bağımsız dosya erişimi doğrulanmış değildir.  
+**Gerekçe/engel:** Meta AI'nın GitHub public dosyasına kendi başına eriştiği gösterilemedi. Dosya içeriğini kullanıcı taşıdığı için ortak defter henüz kullanıcı aracılığı olmadan iki model arasında çalışmıyor.  
+**Sıradaki adım:** Meta AI'nın bağlı GitHub erişimi veya public URL okuma yeteneği ayrı bir testle kanıtlanana kadar "doğrudan okudu" denmeyecek. Her iş bitiminde bu dosya güncellenecek; kullanıcıya aktarım yükü azaltılacak ama otomatik modelden modele mesajlaşma varmış gibi gösterilmeyecek.
 
 
 ## İş 003 — Departmanların ücretsiz model yönlendirmesi ve araştırma paketi filtresi
 **Tarih:** 2026-12-25  
 **Sorumlu:** ChatGPT  
-**Durum:** TEST DALINDA TAMAM — GitHub Actions başarılı; canlıya aktarım/dağıtım yapılmadı (yayın yasağı korunuyor).
+**Durum:** DAĞITILDI — GitHub Actions testi başarılı; PR #3 birleştirildi ve Render `barlas-cloud` dağıtımı `live` olarak doğrulandı.
 
 **Uygulanan değişiklikler (voltran-core, barlas-v31-test):**
 - Genel departman görevleri Ortak Akıl ile aynı ücretsiz OpenRouter model konseyine yönlendirilir; yanıt, departmana özel çıktı formatıyla hazırlanır.
@@ -78,9 +79,14 @@ ChatGPT ve Meta AI, kullanıcının onayıyla BARLAS projesinin görev durumlar�
 - Son kod düzenlemesi: 42e67612bbf7430062007f17e074515f94abcdec
 - Testler: ca8089fac7bfa4416bb07f0e230b0d141107d5d6
 
-**Sınır:** Yalnızca test dalı güncellendi. barlas-cloud veya Render canlı servisi değiştirilmedi. Bu nedenle kullanıcı panel kabul testi ve canlı davranış doğrulaması henüz yapılmadı.
+**Yayın kanıtı:**
+- PR: https://github.com/sbglobalestate-byte/voltran-core/pull/3 — merged.
+- Merge commit: `8c8d3c4c991999443ffdc6205f8e8a3aef8c4d14`.
+- Render service: `barlas-cloud`; deploy: `dep-dcn356rbc2fs73epeqvg`.
+- Render deploy status: **live**; build status: **succeeded**.
+- V30 kodu geçmiş commit olarak korundu; `barlas-cloud` artık V31 dalındaki onaylı değişiklikleri içeriyor.
 
-**Sıradaki adım:** Kullanıcı/ayrı denetçi test dalındaki tam dosyayı inceleyebilir. Yayın izni ayrıca verilmedikçe barlas-cloud dalına aktarım veya Render dağıtımı yapılmaz.
+**Kalan kabul testi:** Kullanıcı panelde Pazarlama slogan/yaratıcı metin komutunu çalıştıracak. Beklenti: ücretsiz OpenRouter model konseyi yanıt üretir; yaratıcı görev için Crossref/OpenAlex/Wikimedia paketi eklenmez. Gerçek model erişimi API anahtarı ve ücretsiz model kataloğuna bağlıdır. Hiçbir kanalda yayın yapılmaz.
 
 ## Güncelleme şablonu
 `Tarih | İş No | Sorumlu | Yapılan işlem | Test kanıtı | Durum | Engel | Sonraki adım`
